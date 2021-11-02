@@ -115,8 +115,8 @@ Access-Tokens returned by GW2Auth are [JWTs](https://en.wikipedia.org/wiki/JSON_
 | iss | string | A URL of the issuer which created this Access-Token | `https://gw2auth.com` |
 | iat | number | UNIX-Timestamp (seconds): Timestamp at which this token was issued | `1635810481` |
 | exp | number | UNIX-Timestamp (seconds): Timestamp at which this token will expire | `1635812281` |
-| gw2:permissions | list of strings | The list of authorized GW2-API-Permissions | `["gw2:account"]` |
-| gw2:tokens | object | A JSON-Object containing all subtokens (and some additional information) for all by the user authorized GW2-Accounts. Key: GW2-Account-ID ; Value: Token-Object (see below) | {"93DF54C6-78F7-E111-809D-78E7D1936EF0": {...}} |
+| gw2:permissions | list of strings | The list of authorized GW2-API-Permissions | `["account"]` |
+| gw2:tokens | object | A JSON-Object containing all subtokens (and some additional information) for all by the user authorized GW2-Accounts. Key: GW2-Account-ID ; Value: Token-Object (see below) | `{"93DF54C6-78F7-E111-809D-78E7D1936EF0": {...}}` |
 
 ##### The Token-Object:
 
