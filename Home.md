@@ -58,6 +58,7 @@ Next, you should redirect the user to the authorization_endpoint using the follo
 | scope | The list of scopes you want to request (see above), separated by space. Must not be empty. In any order. | `gw2:account gw2auth:verified` |
 | redirect_uri | The redirect URI you used when creating the client | `https://gw2auth.com/account/client/debug` |
 | name (Optional) | A display name for this Authorization. If not passed, the internal authorization ID will be shown instead. Only pass this if you can provide a meaningful name - for client-side applications this could be the name of the current machine for example. | `DESKTOP-12345` |
+| prompt (Optional) (coming in the next release) | Pass the value `consent` if you wish to show the consent (and GW2-Account-Selection) to the user even if they have an existing authorization with your client | `consent` |
 
 The user will now be shown a dialog where they have to select all their GW2-Accounts which they want your client give access to.
 
