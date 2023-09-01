@@ -194,24 +194,97 @@ A successful response will look like this:
 
 Persist the `refresh_token` as you wish. This token can be used to request a new AccessToken/RefreshToken pair. AccessTokens are valid for 20-30 minutes, while RefreshTokens are valid for 180 days. To request a new pair, your application must always use the latest RefreshToken.
 
-#### Reading the GW2-API-Subtokens out of the Access-Token
-Access-Tokens returned by GW2Auth are [JWTs](https://en.wikipedia.org/wiki/JSON_Web_Token). The payload of these JWTs is a JSON containing the following values:
+### Read the information provided in the AccessToken JWT
+AccessTokens returned by GW2Auth are [JWTs](https://en.wikipedia.org/wiki/JSON_Web_Token). The payload of these JWTs is a JSON object containing information based on the requested scopes.
 
-| JSON-Key | JSON-Type | Description | Example Value |
-| ------------- | ------------- | ------------- | ------------- |
-| sub | string | A unique identifier for the GW2Auth-Account of the user. This value is **not** consistent across different clients. | `1f8f5637-8b14-4291-825a-76780440befd` |
-| scope | list of strings | The list of authorized scopes | `["gw2:account", "gw2auth:verified"]` |
-| iss | string | A URL of the issuer which created this Access-Token | `https://gw2auth.com` |
-| iat | number | UNIX-Timestamp (seconds): Timestamp at which this token was issued | `1635810481` |
-| exp | number | UNIX-Timestamp (seconds): Timestamp at which this token will expire | `1635812281` |
-| gw2:permissions | list of strings | The list of authorized GW2-API-Permissions | `["account"]` |
-| gw2:tokens | object | A JSON-Object containing all subtokens (and some additional information) for all by the user authorized GW2-Accounts. Key: GW2-Account-ID ; Value: Token-Object (see below) | `{"93DF54C6-78F7-E111-809D-78E7D1936EF0": {...}}` |
+#### Example JWT payload for clients using API Version 0
+```json
+{
+	"sub": "3f1e6487-1150-4e6d-af10-fb9f3bc275a4",// unique ID for the user
+	"aud": "3c74b3c1-1792-460b-bf8b-457fffd7d7cd",// the ClientID of your application
+	"gw2:tokens": {
+		// these keys are GW2 Account IDs ("id" field of https://api.guildwars2.com/v2/account)
+		"89172d0f-138f-eb11-81b9-02de0bb68f60": {
+			"name": "FelixAlt.3172 (Alt 1)",// GW2Auth display name
+			"verified": true,// verification status at GW2Auth (only present with gw2auth:verified scope)
+			"token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwcXZvWktzak11N09oNnhrdDFHVXBtbzU0d0ctajhTanB1aHhHVy1aMGt3IiwiaWF0IjoxNjkzNTM3ODk1LCJleHAiOjE2OTM1Mzk2OTUsInBlcm1pc3Npb25zIjpbImNoYXJhY3RlcnMiLCJwdnAiLCJhY2NvdW50IiwidW5sb2NrcyJdfQ.QqzAJ_kZ4mb2t1aaCeup3268FWsrUPjyF9hMsaV3AXo"// GW2 API subtoken; your application can use this token to perform requests to the GW2 API
+		},
+		"93df54c6-78f7-e111-809d-78e7d1936ef0": {
+			"name": "Felix.9127 (Main)",
+			"verified": false,// the verification status may be true or false
+			"token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJFbmlHMGZPdzlPbjBLbzVBa0xSd1lwanFWYXN2Wjg1V2lGQTJSQWs0Z2k0IiwiaWF0IjoxNjkzNTM3ODk0LCJleHAiOjE2OTM1Mzk2OTUsInBlcm1pc3Npb25zIjpbImNoYXJhY3RlcnMiLCJwdnAiLCJhY2NvdW50IiwidW5sb2NrcyJdfQ.-Q3Kx6S_8VPy2F8D6n8EDvMWN_Ts1kvIow69RitFqhE"
+		},
+		"fb6abd6e-1d8f-eb11-81b9-02de0bb68f60": {
+			"name": "FelixAlt.6517 (Alt 2)",
+			"verified": true,
+			"error": "Failed to obtain new subtoken"// Only present if, for some reason, GW2Auth was unable to retrieve a new subtoken for this GW2 Account. Always either "error" OR "token" is present. Your application may directly refresh the AccessToken/RefreshToken pair if an "error" is present
+		}
+	},
+	// list of gw2 api permissions
+	"gw2:permissions": [
+		"account",
+		"unlocks",
+		"characters",
+		"pvp"
+	],
+	// list of authorized scopes
+	"scope": [
+		"gw2:characters",
+		"gw2auth:verified",
+		"gw2:account",
+		"gw2:unlocks",
+		"gw2:pvp"
+	],
+	"iss": "https://gw2auth.com",// the issuer of this JWT
+	"nbf": 1693537895,// "not before" unix timestamp (seconds): do not use this token prior to this timestamp
+	"exp": 1693539695,// "expiration" unix timestamp (seconds): do not use this token later than this timestamp
+	"iat": 1693537895// "issued at" unix timestamp (seconds): timestamp when this JWT was created
+}
+```
 
-##### The Token-Object:
-
-| JSON-Key | JSON-Type | Description | Example Value |
-| ------------- | ------------- | ------------- | ------------- |
-| name | string | The name of the GW2-Account, freely chosen by the user at GW2Auth | `Felix.9127 (Main)` |
-| token | string | The GW2-API-Subtoken, valid for exactly the same time as the Access-Token itself. Use this to perform GW2-API-Requests. Only present if `error` is not present. | `...` |
-| error | string | An error description if, for any reason, no subtoken could be retrieved for this GW2-Account. Only present if `token` is not present. | `...` |
-| verified | boolean | Only present if the scope `gw2auth:verified` was requested (and authorized) | `true` |
+#### Example JWT payload for clients using API Version 1
+```json
+{
+	"sub": "3f1e6487-1150-4e6d-af10-fb9f3bc275a4",// unique ID for the user (without "id" scope, this value changes on every refresh)
+	"aud": "3c74b3c1-1792-460b-bf8b-457fffd7d7cd",// the ClientID of your application
+	"gw2_accounts": [
+		{
+			"id": "89172d0f-138f-eb11-81b9-02de0bb68f60",// GW2 Account ID ("id" field of https://api.guildwars2.com/v2/account)
+			"name": "FelixAlt.3172",// GW2 display name (only present with gw2acc:name scope)
+			"display_name": "FelixAlt.3172 (Alt 1)",// GW2Auth display name (only present with gw2acc:display_name scope)
+			"verified": true,// verification status at GW2Auth (only present with gw2acc:verified scope)
+			"token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwcXZvWktzak11N09oNnhrdDFHVXBtbzU0d0ctajhTanB1aHhHVy1aMGt3IiwiaWF0IjoxNjkzNTM3ODQ1LCJleHAiOjE2OTM1Mzk2NDUsInBlcm1pc3Npb25zIjpbInRyYWRpbmdwb3N0IiwiY2hhcmFjdGVycyIsIndhbGxldCIsImFjY291bnQiLCJpbnZlbnRvcmllcyJdfQ.mArk_vlhTG330EISzkydJlkwHir99sUSXnQ7T0G2EeA"// GW2 API subtoken; your application can use this token to perform requests to the GW2 API (only present with at least one GW2 API permission scope, i.e. gw2:account)
+		},
+		{
+			"id": "93df54c6-78f7-e111-809d-78e7d1936ef0",
+			"name": "Felix.9127",
+			"display_name": "Felix.9127 (Main)",
+			"verified": false,// the verification status may be true or false
+			"error": "Failed to obtain new subtoken"// Only present if, for some reason, GW2Auth was unable to retrieve a new subtoken for this GW2 Account. Always either "error" OR "token" is present. Your application may directly refresh the AccessToken/RefreshToken pair if an "error" is present
+		},
+		{
+			"id": "fb6abd6e-1d8f-eb11-81b9-02de0bb68f60",
+			"name": "FelixAlt.6517",
+			"display_name": "FelixAlt.6517 (Alt 2)",
+			"verified": true,
+			"token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJRRmFoWkt5el8tbjlZTEVZUWpKaXVjR1dWaFNQUWN3M3NGSF9ncGF4em5jIiwiaWF0IjoxNjkzNTM3ODQ1LCJleHAiOjE2OTM1Mzk2NDUsInBlcm1pc3Npb25zIjpbInRyYWRpbmdwb3N0IiwiY2hhcmFjdGVycyIsIndhbGxldCIsImFjY291bnQiLCJpbnZlbnRvcmllcyJdfQ.dYzC40a_tyS0YdEDTk0gZTb8LAYPXvpd7A9qYpV4Tu4"
+		}
+	],
+	// list of authorized scopes
+	"scope": [
+		"gw2:characters",
+		"gw2acc:display_name",
+		"gw2acc:name",
+		"gw2acc:verified",
+		"gw2:inventories",
+		"gw2:account",
+		"gw2:tradingpost",
+		"id",
+		"gw2:wallet"
+	],
+	"iss": "https://gw2auth.com",// the issuer of this JWT
+	"nbf": 1693537895,// "not before" unix timestamp (seconds): do not use this token prior to this timestamp
+	"exp": 1693539695,// "expiration" unix timestamp (seconds): do not use this token later than this timestamp
+	"iat": 1693537895// "issued at" unix timestamp (seconds): timestamp when this JWT was created
+}
+```
