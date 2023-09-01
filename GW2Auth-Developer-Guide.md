@@ -129,7 +129,7 @@ Examples:
 - V0 client: `gw2auth:verified gw2:account gw2:characters`
 - V1 client: `id gw2acc:verified gw2:account gw2:characters`
 
-#### Redirect the user to the `authorization_endpoint`
+### Redirect the user to the `authorization_endpoint`
 Next, your application should redirect the user to the `authorization_endpoint` using the following parameters passed in the query:
 
 | Query Parameter | Description | Example Value |
@@ -148,7 +148,7 @@ The user will now be shown a dialog where they have to select all GW2 Accounts t
 
 **Important note**: Due to the nature of redirects (they're handled on the client side), it is technically possible for a user to modify the `Location`-Header of your redirect, keep the state parameter but modify the `scope`-Parameter. We will come back to this below.
 
-#### Waiting for the authorization response
+### Waiting for the authorization response
 Once the user either approved or declined the requested authorization, they will be redirected to the URI given in the initial request.
 
 If the user declined the authorization (by clicking Cancel on the authorization page), the following Query Parameters will be present in the request arriving at your application:
@@ -163,7 +163,7 @@ If the user approved the authorization, the following Query Parameters will be p
 | code | A short-lived one time code which is used by your application to retrieve the initial OAuth2 AccessToken/RefreshToken pair | `wGS4oW0Dm8hPxlY9EF3lhRBeXvBAoQu2iLgwONa2CaVqftHog0dPJ4zCOnFkFkVWQXZbLYH434iGuJFScNOvQgAlrw8ZsO6hquFxSG7y3HUpSWKrXl3IBF4-UOzatEP-` |
 | state | The `state` parameter passed to the redirection in the step before | `ioasho889dasdknadjhiahdiohi1290asin` |
 
-#### Request the initial OAuth2 AccessToken/RefreshToken pair
+### Request the initial OAuth2 AccessToken/RefreshToken pair
 Inside the handler of your application which processes the redirect to your application, your application can now use the `code` parameter together with its ClientID and ClientSecret to request the initial AccessToken/RefreshToken pair at GW2Auth.
 
 Before doing so, your application should verify the `state` parameter which is also passed in the query (see above). If this parameter looks fine (what is "fine" entirely depends on how you generated the `state` originally), you may continue.
@@ -194,10 +194,10 @@ A successful response will look like this:
 
 Persist the `refresh_token` as you wish. This token can be used to request a new AccessToken/RefreshToken pair. AccessTokens are valid for 20-30 minutes, while RefreshTokens are valid for 180 days. To request a new pair, your application must always use the latest RefreshToken.
 
-### Read the information provided in the AccessToken JWT
+## Read the information provided in the AccessToken JWT
 AccessTokens returned by GW2Auth are [JWTs](https://en.wikipedia.org/wiki/JSON_Web_Token). The payload of these JWTs is a JSON object containing information based on the requested scopes.
 
-#### Example JWT payload for clients using API Version 0
+### Example JWT payload for clients using API Version 0
 ```json
 {
 	"sub": "3f1e6487-1150-4e6d-af10-fb9f3bc275a4",// unique ID for the user
@@ -242,7 +242,7 @@ AccessTokens returned by GW2Auth are [JWTs](https://en.wikipedia.org/wiki/JSON_W
 }
 ```
 
-#### Example JWT payload for clients using API Version 1
+### Example JWT payload for clients using API Version 1
 ```json
 {
 	"sub": "3f1e6487-1150-4e6d-af10-fb9f3bc275a4",// unique ID for the user (without "id" scope, this value changes on every refresh)
