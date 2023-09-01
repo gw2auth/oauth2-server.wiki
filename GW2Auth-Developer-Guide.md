@@ -6,39 +6,39 @@ The top-level flow looks like this:
 ### First login
 1. A user clicks a login button inside your application
 2. Your application prepares the authorization
-  2.1. Your application prepares a authorization URL containing the permissions you request
-  2.2. Your application redirects the user to the prepared authorization URL
+   1. Your application prepares a authorization URL containing the permissions you request
+   2. Your application redirects the user to the prepared authorization URL
 3. GW2Auth handles the authorization request
-  3.1. GW2Auth detects that the user has not yet permitted your application access
-  3.2. GW2Auth shows a consent page where the user can see which permissions you requested
-  3.3. The user selects the GW2 Accounts they are willing to share the requested permissions with you
-  3.4. The user clicks "Authorize" on the consent page
-  3.5. GW2Auth saves the users consent 
-  3.6. GW2Auth redirects the user back to your application
+   1. GW2Auth detects that the user has not yet permitted your application access
+   2. GW2Auth shows a consent page where the user can see which permissions you requested
+   3. The user selects the GW2 Accounts they are willing to share the requested permissions with you
+   4. The user clicks "Authorize" on the consent page
+   5. GW2Auth saves the users consent
+   6. GW2Auth redirects the user back to your application
 4. Your application handles the redirect
-  4.1. The redirect contains a `code` query parameter
-  4.2. Your application uses the `code` parameter together with its ClientID and ClientSecret to request an OAuth2 AccessToken and RefreshToken
-  4.3. The OAuth2 AccessToken is a [JWT](https://en.wikipedia.org/wiki/JSON_Web_Token). It contains a field `sub` which uniquely identifies the user (UserID)
-  4.4. Using the UserID, your application persists the AccessToken and RefreshToken
-  4.5. The following steps may be performed without the user being present (sitting at their device)
+   1. The redirect contains a `code` query parameter
+   2. Your application uses the `code` parameter together with its ClientID and ClientSecret to request an OAuth2 AccessToken and RefreshToken
+   3. The OAuth2 AccessToken is a [JWT](https://en.wikipedia.org/wiki/JSON_Web_Token). It contains a field `sub` which uniquely identifies the user (UserID)
+   4. Using the UserID, your application persists the AccessToken and RefreshToken
+   5. The following steps may be performed without the user being present (sitting at their device)
 5. Your application uses the provided information
-  5.1. Depending on the requested permissions, the OAuth2 AccessToken may contain various kinds of information. If you requested any GW2 API Permissions, the AccessToken also contains a [GW2 API Subtoken](https://wiki.guildwars2.com/wiki/API:2/createsubtoken) for each of the GW2 Accounts the user decided to share with your application on the consent page.
-  5.2. Using these subtokens, your application can perform GW2 API Requests
-  5.3. The OAuth2 AccessToken and each of the subtoken are valid for 30 minutes upon creation.
+   1. Depending on the requested permissions, the OAuth2 AccessToken may contain various kinds of information. If you requested any GW2 API Permissions, the AccessToken also contains a [GW2 API Subtoken](https://wiki.guildwars2.com/wiki/API:2/createsubtoken) for each of the GW2 Accounts the user decided to share with your application on the consent page.
+   2. Using these subtokens, your application can perform GW2 API Requests
+   3. The OAuth2 AccessToken and each of the subtoken are valid for 30 minutes upon creation.
 6. Refresh the OAuth2 AccessToken
-  6.1. Once the OAuth2 AccessToken becomes invalid (or the remaining valid time is not enough for the actions you intend to make), your application requests a new pair of OAuth2 AccessToken and RefreshToken at GW2Auth, using your applications ClientID and ClientSecret together with the RefreshToken.
-  6.2. Repeat from Step 4.3.
+   1. Once the OAuth2 AccessToken becomes invalid (or the remaining valid time is not enough for the actions you intend to make), your application requests a new pair of OAuth2 AccessToken and RefreshToken at GW2Auth, using your applications ClientID and ClientSecret together with the RefreshToken.
+   2. Repeat from Step 4.3.
 
 ### Subsequent logins
 If a user visits your application again and the user is not logged in to your application anymore:
 
 1. A user clicks a login button inside your application
 2. Your application prepares the authorization
-  2.1. Your application prepares a authorization URL containing the permissions you request
-  2.2. Your application redirects the user to the prepared authorization URL
+   2.1. Your application prepares a authorization URL containing the permissions you request
+   2.2. Your application redirects the user to the prepared authorization URL
 3. GW2Auth handles the authorization request
-  3.1. GW2Auth detects that the user has already permitted your application access
-  3.2. GW2Auth redirects the user back to your application
+   3.1. GW2Auth detects that the user has already permitted your application access
+   3.2. GW2Auth redirects the user back to your application
 4. The same flow as in the First login case takes place
 
 You can learn more about OAuth2.0 [here](https://oauth.net/2/).
