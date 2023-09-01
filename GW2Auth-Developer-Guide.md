@@ -108,7 +108,6 @@ This parameter specifies the permissions your application wants to request.
 | gw2:tradingpost | GW2 API "tradingpost" permission ... |
 | gw2:unlocks | GW2 API "unlocks" permission ... |
 | gw2:wallet | GW2 API "wallet" permission ... |
-| gw2auth:verified | Add the field "verified" for all GW2 Accounts selected by the user. This represents the users GW2-Account-Verification status at GW2Auth (more information below) |
 
 ##### Scopes for clients using API Version 0
 | Scope  | Description |
