@@ -105,6 +105,7 @@ This parameter specifies the permissions your application wants to request.
 | gw2:inventories | GW2 API "inventories" permission ... |
 | gw2:progression | GW2 API "progression" permission ... |
 | gw2:pvp | GW2 API "pvp" permission ... |
+| gw2:wvw | GW2 API "wvw" permission ... |
 | gw2:tradingpost | GW2 API "tradingpost" permission ... |
 | gw2:unlocks | GW2 API "unlocks" permission ... |
 | gw2:wallet | GW2 API "wallet" permission ... |
